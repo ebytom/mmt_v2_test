@@ -1,0 +1,138 @@
+import React, { useState, useEffect } from "react";
+import { Menu, Button } from "antd";
+import {
+    HomeOutlined,
+    CalendarOutlined,
+    BarChartOutlined,
+    TeamOutlined,
+    SettingOutlined,
+    QuestionCircleOutlined,
+    LogoutOutlined,
+    TruckOutlined,
+    CloseOutlined
+} from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
+
+const SideBar = ({ isOpen = true, setIsOpen }) => {
+    const [current, setCurrent] = useState();
+    const [isMobile, setIsMobile] = useState(false);
+    const nav = useNavigate();
+
+    // Check if screen is mobile size
+    useEffect(() => {
+        const checkMobile = () => {
+            setIsMobile(window.innerWidth <= 768);
+        };
+
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
+
+    const items = [
+        {
+            type: "group",
+            label: "MENU",
+            children: [
+                { label: "Dashboard", key: "dashboard", icon: <HomeOutlined /> },
+                { label: "Trucks", key: "trucks", icon: <TruckOutlined /> },
+                { label: "Drivers", key: "drivers", icon: <TeamOutlined /> },
+                { label: "Calendar", key: "calendar", icon: <CalendarOutlined /> },
+                { label: "Analytics", key: "analytics", icon: <BarChartOutlined /> },
+                { label: "Team", key: "team", icon: <TeamOutlined /> }
+            ]
+        },
+        {
+            type: "group",
+            label: "GENERAL",
+            children: [
+                { label: "Settings", key: "settings", icon: <SettingOutlined /> },
+                { label: "Help", key: "help", icon: <QuestionCircleOutlined /> },
+                { label: "Logout", key: "logout", icon: <LogoutOutlined /> }
+            ]
+        }
+    ];
+
+    const onClick = (e) => {
+        nav(`/${e.key}`);
+        setCurrent(e.key);
+
+        // Close sidebar on mobile after navigation
+        if (isMobile && setIsOpen) {
+            setIsOpen(false);
+        }
+    };
+
+    const handleCloseMobile = () => {
+        if (setIsOpen) {
+            setIsOpen(false);
+        }
+    };
+
+    return (
+        <>
+            {/* Mobile overlay - rendered outside sidebar */}
+            {isMobile && isOpen && (
+                <div
+                    className="sidebar-overlay"
+                    onClick={handleCloseMobile}
+                />
+            )}
+
+            <div className={`sidebar-container rounded-4 p-3 pt-4 ${isMobile && isOpen ? 'sidebar-mobile' : ''}`}>
+            {/* Mobile close button */}
+            {isMobile && (
+                <Button
+                    type="text"
+                    icon={<CloseOutlined />}
+                    onClick={handleCloseMobile}
+                    style={{
+                        position: 'absolute',
+                        top: '10px',
+                        right: '10px',
+                        zIndex: 1001,
+                        color: '#666'
+                    }}
+                />
+            )}
+
+            <div className="sidebar-top">
+                {/* Logo */}
+                <div className="d-flex gap-2 align-items-center mb-4">
+                    <img src="favicon.png" alt="Logo" style={{ width: 50, height: 50 }} />
+                    <div><b className="fs-8">Manage My Truck</b></div>
+                </div>
+
+                {/* Menu */}
+                <Menu
+                    onClick={onClick}
+                    selectedKeys={[current]}
+                    mode="vertical"
+                    items={items}
+                    className="custom-sidebar-menu"
+                />
+            </div>
+
+            <div className="sidebar-bottom">
+                {/* Contact Card */}
+                <div className="sidebar-contact-card">
+                    <div className="sidebar-contact-overlay"></div>
+
+                    <div className="contact-card-content">
+                        <div className="contact-title">Need Tweaks?</div>
+                        <div className="contact-subtitle">
+                            Reach out to us for customizations or tailored solutions.
+                        </div>
+
+                        <button className="contact-btn">Contact Us</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        </>
+    );
+};
+
+export default SideBar;
